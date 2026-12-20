@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>إضافة إطار أسفل الصور</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1769e0">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+
+<style>
+:root{
+  --bg:#f3f5f9; --card:#ffffff; --text:#18202e; --muted:#667085; --line:#e1e6ee;
+  --accent:#1769e0; --accent-ink:#ffffff; --accent-soft:#e7f0fd;
+  --ok:#168a53; --danger:#d03a3a; --checker:#eef1f6;
+  --radius:14px; --shadow:0 1px 2px rgba(16,24,40,.06),0 6px 18px rgba(16,24,40,.05);
+  --font:'Cairo','Segoe UI',Tahoma,Arial,sans-serif;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#0e131b; --card:#171e29; --text:#e8edf5; --muted:#9aa6b8; --line:#273144;
+    --accent:#5b97ff; --accent-ink:#06142e; --accent-soft:#1b2a44;
+    --ok:#3ccb88; --danger:#ff7676; --checker:#1d2531; --shadow:none;
+  }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0; font-family:var(--font); background:var(--bg); color:var(--text);
+  line-height:1.6; font-size:15px; padding:20px 14px 48px;
+}
+.wrap{max-width:720px; margin:0 auto; display:flex; flex-direction:column; gap:14px}
+
+header.top{text-align:center; padding:8px 0 4px}
+header.top h1{margin:0; font-size:26px; font-weight:700}
+header.top p{margin:2px 0 0; color:var(--muted); font-size:14px}
+
+.card{background:var(--card); border:1px solid var(--line); border-radius:var(--radius); padding:16px; box-shadow:var(--shadow)}
+.card h2{margin:0 0 12px; font-size:16px; font-weight:700; display:flex; align-items:center; gap:10px}
+.badge{display:inline-grid; place-items:center; width:26px; height:26px; border-radius:50%;
+  background:var(--accent); color:var(--accent-ink); font-size:13px; font-weight:700}
+
+.btn{
+  font:inherit; font-weight:600; font-size:15px; cursor:pointer; text-decoration:none;
+  display:inline-flex; align-items:center; justify-content:center; gap:6px;
+  padding:10px 16px; border-radius:10px; border:1px solid transparent;
+  background:var(--accent); color:var(--accent-ink); min-height:44px;
+}
+.btn:hover{filter:brightness(1.07)}
+.btn:focus-visible,.seg label:focus-within,input:focus-visible,select:focus-visible{outline:3px solid var(--accent); outline-offset:2px}
+.btn.secondary{background:transparent; color:var(--accent); border-color:var(--accent)}
+.btn.ghost{background:transparent; color:var(--muted); border-color:var(--line)}
+.btn.danger{background:transparent; color:var(--danger); border-color:var(--danger)}
+.btn.small{min-height:36px; padding:6px 12px; font-size:14px}
+.btn[disabled]{opacity:.5; cursor:not-allowed; filter:none}
+.btn.big{width:100%; font-size:17px; min-height:50px}
+.row-btns{display:flex; flex-wrap:wrap; gap:8px}
+
+.btn input[type=file]{display:none}
+.sr{position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap}
+
+.drop{
+  border:2px dashed var(--line); border-radius:12px; padding:18px 12px; text-align:center;
+  background:var(--checker); transition:border-color .15s, background .15s;
+}
+.drop.over{border-color:var(--accent); background:var(--accent-soft)}
+.drop .hint{color:var(--muted); font-size:13px; margin-top:6px}
+.drop .info{margin-top:8px; font-weight:600}
+
+.frame-box{display:flex; flex-direction:column; gap:10px; align-items:center}
+.frame-box img{max-width:100%; width:320px; border-radius:8px; background:#fff; border:1px solid var(--line)}
+.frame-name{font-size:14px; color:var(--muted); word-break:break-all; text-align:center}
+.frame-name.ok{color:var(--ok); font-weight:600}
+
+.settings{display:grid; grid-template-columns:1fr 1fr; gap:14px 16px}
+.field{display:flex; flex-direction:column; gap:6px; min-width:0}
+.field > span.lbl{font-size:13px; color:var(--muted); font-weight:600; display:flex; justify-content:space-between}
+.field > span.lbl output{color:var(--text); font-variant-numeric:tabular-nums}
+.seg{display:flex; border:1px solid var(--line); border-radius:10px; overflow:hidden}
+.seg label{flex:1; text-align:center; padding:8px 6px; cursor:pointer; font-size:14px; font-weight:600; color:var(--muted); background:var(--card); position:relative}
+.seg label + label{border-inline-start:1px solid var(--line)}
+.seg input{position:absolute; opacity:0; inset:0; width:100%; height:100%; margin:0; cursor:pointer}
+.seg label:has(input:checked){background:var(--accent); color:var(--accent-ink)}
+input[type=range]{width:100%; accent-color:var(--accent); height:28px}
+select{font:inherit; padding:8px; border-radius:10px; border:1px solid var(--line); background:var(--card); color:var(--text); min-height:40px}
+@media (max-width:520px){.settings{grid-template-columns:1fr}}
+
+.preview-wrap{background:#fff; border:1px solid var(--line); border-radius:10px; overflow:hidden; line-height:0}
+#preview{width:100%; height:auto; display:block}
+.card .note{margin:8px 0 0; font-size:13px; color:var(--muted)}
+
+.progress{height:12px; background:var(--checker); border-radius:99px; overflow:hidden; margin-top:12px}
+.progress > div{height:100%; width:0; background:var(--ok); transition:width .15s}
+#status{margin-top:10px; font-size:14px; min-height:22px; font-variant-numeric:tabular-nums}
+#status[data-kind=ok]{color:var(--ok); font-weight:600}
+#status[data-kind=err]{color:var(--danger)}
+.errs{margin:8px 0 0; padding-inline-start:20px; color:var(--danger); font-size:13px}
+
+.toolbar{display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-bottom:12px}
+.counter{margin-inline-start:auto; font-size:13px; color:var(--muted); font-variant-numeric:tabular-nums}
+
+.list{display:flex; flex-direction:column; gap:8px}
+.item{display:flex; align-items:center; gap:10px; padding:8px; border:1px solid var(--line); border-radius:10px; flex-wrap:wrap}
+.item.done{background:var(--accent-soft)}
+.item .n{width:26px; text-align:center; color:var(--muted); font-size:13px; font-variant-numeric:tabular-nums}
+.item img{width:64px; height:48px; object-fit:cover; border-radius:6px; background:var(--checker); display:block}
+.item .meta{flex:1; min-width:120px}
+.item .meta b{display:block; font-weight:600; font-size:14px; overflow-wrap:anywhere}
+.item .meta small{color:var(--muted); font-size:12px; font-variant-numeric:tabular-nums}
+.item input[type=checkbox]{width:22px; height:22px; accent-color:var(--ok); cursor:pointer}
+
+.toast{position:fixed; bottom:18px; left:50%; transform:translateX(-50%); background:var(--text); color:var(--bg);
+  padding:10px 16px; border-radius:10px; font-size:14px; z-index:50; max-width:90vw; text-align:center}
+[hidden]{display:none !important}
+@media (prefers-reduced-motion:reduce){*{transition:none !important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <h1>إضافة إطار على الصور</h1>
+    <p>أضف الإطار على مجموعة صور بسرعة</p>
+  </header>
+
+  <!-- 1: الإطار -->
+  <section class="card" aria-labelledby="h-frame">
+    <h2 id="h-frame"><span class="badge">1</span> الإطار</h2>
+    <div class="drop" id="frameDrop">
+      <label class="btn secondary">اختيار الإطار<input type="file" id="logoInput" accept="image/png"></label>
+      <div class="hint">أو اسحب ملف الإطار وأفلته هنا. يُحفظ في المتصفح ولا تحتاج لاختياره مرة أخرى.</div>
+      <details style="margin-top:10px">
+        <summary>إن لم تفتح نافذة الاختيار، استخدم هذه الطريقة</summary>
+        <input type="file" id="logoInput2" accept="image/png" style="margin-top:8px; max-width:100%">
+      </details>
+    </div>
+    <div class="frame-box" id="frameBox" hidden style="margin-top:12px">
+      <img id="framePreview" alt="معاينة الإطار">
+      <div class="frame-name ok" id="frameStatus"></div>
+      <button class="btn danger small" id="removeFrameBtn" type="button">حذف الإطار المحفوظ</button>
+    </div>
+  </section>
+
+  <!-- 2: الصور -->
+  <section class="card" aria-labelledby="h-imgs">
+    <h2 id="h-imgs"><span class="badge">2</span> الصور</h2>
+    <div class="drop" id="imgsDrop">
+      <label class="btn">اختيار الصور<input type="file" id="imagesInput" multiple accept="image/*"></label>
+      <div class="hint">أو اسحب الصور وأفلتها هنا</div>
+      <details style="margin-top:10px">
+        <summary>إن لم تفتح نافذة الاختيار، استخدم هذه الطريقة</summary>
+        <input type="file" id="imagesInput2" multiple accept="image/*" style="margin-top:8px; max-width:100%">
+      </details>
+      <div class="info" id="imgsInfo"></div>
+    </div>
+  </section>
+
+  <!-- 3: الإعدادات -->
+  <section class="card" aria-labelledby="h-set">
+    <h2 id="h-set"><span class="badge">3</span> الإعدادات</h2>
+    <div class="settings">
+      <div class="field">
+        <span class="lbl">موضع الإطار</span>
+        <div class="seg" role="radiogroup" aria-label="موضع الإطار">
+          <label><input type="radio" name="pos" value="bottom"> أسفل</label>
+          <label><input type="radio" name="pos" value="top"> أعلى</label>
+        </div>
+      </div>
+      <div class="field">
+        <span class="lbl">طريقة الإضافة</span>
+        <div class="seg" role="radiogroup" aria-label="طريقة الإضافة">
+          <label><input type="radio" name="mode" value="overlay"> فوق الصورة</label>
+          <label><input type="radio" name="mode" value="extend"> توسيع الصورة</label>
+        </div>
+      </div>
+      <div class="field">
+        <label class="lbl" for="widthRange"><span>عرض الإطار</span><output id="widthOut"></output></label>
+        <input type="range" id="widthRange" min="40" max="100" step="5">
+      </div>
+      <div class="field">
+        <label class="lbl" for="qualityRange"><span>جودة JPEG</span><output id="qualityOut"></output></label>
+        <input type="range" id="qualityRange" min="60" max="100" step="1">
+      </div>
+      <div class="field" style="grid-column:1/-1">
+        <label class="lbl" for="maxDim"><span>أقصى بُعد للصورة (للتسريع وتصغير الحجم)</span></label>
+        <select id="maxDim">
+          <option value="0">الحجم الأصلي</option>
+          <option value="4096">4096 بكسل</option>
+          <option value="3000">3000 بكسل</option>
+          <option value="2048">2048 بكسل</option>
+          <option value="1600">1600 بكسل</option>
+        </select>
+      </div>
+    </div>
+  </section>
+
+  <!-- معاينة -->
+  <section class="card" id="prevCard" hidden aria-labelledby="h-prev">
+    <h2 id="h-prev">معاينة مباشرة</h2>
+    <div class="preview-wrap"><canvas id="preview"></canvas></div>
+    <p class="note">المعاينة على أول صورة في القائمة، وتتغير فورًا مع الإعدادات.</p>
+  </section>
+
+  <!-- 4: المعالجة -->
+  <section class="card" aria-labelledby="h-go">
+    <h2 id="h-go"><span class="badge">4</span> المعالجة</h2>
+    <div class="row-btns">
+      <button class="btn big" id="processBtn" type="button">معالجة الصور</button>
+      <button class="btn danger" id="cancelBtn" type="button" hidden>إيقاف المعالجة</button>
+    </div>
+    <div class="progress" id="progressBox" hidden><div id="progressBar"></div></div>
+    <div id="status" role="status" aria-live="polite"></div>
+    <ul class="errs" id="errList" hidden></ul>
+  </section>
+
+  <!-- النتائج -->
+  <section class="card" id="resCard" hidden aria-labelledby="h-res">
+    <h2 id="h-res">النتائج</h2>
+    <div class="toolbar">
+      <button class="btn" id="seqBtn" type="button">تحميل جميع الصور</button>
+      <button class="btn secondary" id="shareBtn" type="button" hidden>مشاركة / حفظ في المعرض</button>
+      <button class="btn ghost small" id="resetMarksBtn" type="button">مسح العلامات</button>
+      <button class="btn ghost small" id="clearBtn" type="button">مسح القائمة</button>
+      <span class="counter" id="dlCount"></span>
+    </div>
+    <div class="list" id="list"></div>
+  </section>
+
+</div>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const CONCURRENCY = 3;
+const SEQ_DELAY = 800;
+const SETTINGS_KEY = "frame_tool_settings_v2";
+const DEFAULTS = { pos: "bottom", mode: "overlay", width: 100, quality: 95, maxDim: 0 };
+const isIOS = /iP(hone|ad|od)/.test(navigator.userAgent) ||
+              (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+
+const state = { files: [], frame: null, results: [], busy: false };
+let settings = { ...DEFAULTS };
+let cancelFlag = false;
+let frameUrl = null;
+
+/* ---------- أدوات عامة ---------- */
+function toast(msg, ms = 2600) {
+  const t = $("toast");
+  t.textContent = msg; t.hidden = false;
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => { t.hidden = true; }, ms);
+}
+function fmtSize(b) {
+  if (b >= 1048576) return (b / 1048576).toFixed(1) + " MB";
+  return Math.max(1, Math.round(b / 1024)) + " KB";
+}
+function setStatus(msg, kind) { const s = $("status"); s.textContent = msg; s.dataset.kind = kind || ""; }
+function dims(src) { return [src.naturalWidth || src.width, src.naturalHeight || src.height]; }
+const toBlob = (c, q) => new Promise(r => c.toBlob(r, "image/jpeg", q));
+
+/* ---------- الإعدادات ---------- */
+function loadSettings() {
+  try { Object.assign(settings, JSON.parse(localStorage.getItem(SETTINGS_KEY) || "{}")); } catch (e) {}
+}
+function saveSettings() {
+  try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); } catch (e) {}
+}
+function applySettingsToUI() {
+  document.querySelector(`input[name=pos][value=${settings.pos}]`).checked = true;
+  document.querySelector(`input[name=mode][value=${settings.mode}]`).checked = true;
+  $("widthRange").value = settings.width;
+  $("qualityRange").value = settings.quality;
+  $("maxDim").value = String(settings.maxDim);
+  $("widthOut").textContent = settings.width + "%";
+  $("qualityOut").textContent = settings.quality + "%";
+}
+function bindSettings() {
+  document.querySelectorAll("input[name=pos]").forEach(r => r.addEventListener("change", () => { settings.pos = r.value; settingsChanged(); }));
+  document.querySelectorAll("input[name=mode]").forEach(r => r.addEventListener("change", () => { settings.mode = r.value; settingsChanged(); }));
+  $("widthRange").addEventListener("input", e => { settings.width = +e.target.value; $("widthOut").textContent = settings.width + "%"; settingsChanged(); });
+  $("qualityRange").addEventListener("input", e => { settings.quality = +e.target.value; $("qualityOut").textContent = settings.quality + "%"; saveSettings(); });
+  $("maxDim").addEventListener("change", e => { settings.maxDim = +e.target.value; saveSettings(); });
+}
+function settingsChanged() { saveSettings(); updatePreview(); }
+
+/* ---------- تخزين الإطار (IndexedDB) ---------- */
+function idbOpen() {
+  return new Promise((res, rej) => {
+    const r = indexedDB.open("frame-tool", 1);
+    r.onupgradeneeded = () => r.result.createObjectStore("kv");
+    r.onsuccess = () => res(r.result);
+    r.onerror = () => rej(r.error);
+  });
+}
+async function idbGet(k) {
+  const db = await idbOpen();
+  return new Promise((res, rej) => {
+    const q = db.transaction("kv").objectStore("kv").get(k);
+    q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error);
+  });
+}
+async function idbSet(k, v) {
+  const db = await idbOpen();
+  return new Promise((res, rej) => {
+    const tx = db.transaction("kv", "readwrite"); tx.objectStore("kv").put(v, k);
+    tx.oncomplete = () => res(); tx.onerror = () => rej(tx.error);
+  });
+}
+async function idbDel(k) {
+  const db = await idbOpen();
+  return new Promise((res, rej) => {
+    const tx = db.transaction("kv", "readwrite"); tx.objectStore("kv").delete(k);
+    tx.oncomplete = () => res(); tx.onerror = () => rej(tx.error);
+  });
+}
+
+/* ---------- فك ترميز الصور ---------- */
+async function decode(blob) {
+  if ("createImageBitmap" in window) {
+    try { return await createImageBitmap(blob); } catch (e) {}
+  }
+  return new Promise((res, rej) => {
+    const u = URL.createObjectURL(blob), i = new Image();
+    i.onload = () => { URL.revokeObjectURL(u); res(i); };
+    i.onerror = () => { URL.revokeObjectURL(u); rej(new Error("decode")); };
+    i.src = u;
+  });
+}
+
+/* ---------- الإطار ---------- */
+async function setFrame(blob, name, persist) {
+  const bmp = await decode(blob);
+  if (state.frame && state.frame.bitmap.close) state.frame.bitmap.close();
+  state.frame = { bitmap: bmp, blob, name };
+  if (frameUrl) URL.revokeObjectURL(frameUrl);
+  frameUrl = URL.createObjectURL(blob);
+  $("framePreview").src = frameUrl;
+  $("frameBox").hidden = false;
+  $("frameStatus").textContent = (persist ? "✔ تم حفظ الإطار: " : "✔ الإطار المحفوظ: ") + name;
+  if (persist) {
+    try { await idbSet("frame", { blob, name }); }
+    catch (e) { toast("تعذّر حفظ الإطار في المتصفح، سيبقى متاحًا حتى إغلاق الصفحة"); }
+  }
+  updatePreview();
+}
+async function loadSavedFrame() {
+  try {
+    const saved = await idbGet("frame");
+    if (saved && saved.blob) { await setFrame(saved.blob, saved.name || "frame.png", false); return; }
+  } catch (e) {}
+  // ترحيل الإطار من النسخة القديمة (localStorage) إن وُجد
+  try {
+    const old = localStorage.getItem("saved_logo_template");
+    if (old) {
+      const blob = await (await fetch(old)).blob();
+      const name = localStorage.getItem("saved_logo_template_name") || "frame.png";
+      await setFrame(blob, name, true);
+    }
+  } catch (e) {}
+}
+async function removeFrame() {
+  try { await idbDel("frame"); } catch (e) {}
+  try { localStorage.removeItem("saved_logo_template"); localStorage.removeItem("saved_logo_template_name"); } catch (e) {}
+  if (state.frame && state.frame.bitmap.close) state.frame.bitmap.close();
+  state.frame = null;
+  if (frameUrl) { URL.revokeObjectURL(frameUrl); frameUrl = null; }
+  $("frameBox").hidden = true;
+  updatePreview();
+}
+
+/* ---------- التركيب ---------- */
+function compose(src, o) {
+  const [sw, sh] = dims(src);
+  let k = 1;
+  if (o.maxDim && Math.max(sw, sh) > o.maxDim) k = o.maxDim / Math.max(sw, sh);
+  if (isIOS && sw * sh * k * k > 15e6) k = Math.sqrt(15e6 / (sw * sh));
+  const w = Math.max(1, Math.round(sw * k)), h = Math.max(1, Math.round(sh * k));
+  const f = state.frame.bitmap;
+  const [fW, fH] = dims(f);
+  const fw = Math.max(1, Math.round(w * o.width / 100));
+  const fh = Math.max(1, Math.round(fH * fw / fW));
+  const extend = o.mode === "extend";
+  const top = o.pos === "top";
+  const ch = extend ? h + fh : h;
+  const c = o.canvas || document.createElement("canvas");
+  c.width = w; c.height = ch;
+  const g = c.getContext("2d");
+  g.fillStyle = "#ffffff"; g.fillRect(0, 0, w, ch);
+  g.imageSmoothingEnabled = true; g.imageSmoothingQuality = "high";
+  g.drawImage(src, 0, extend && top ? fh : 0, w, h);
+  g.drawImage(f, Math.round((w - fw) / 2), top ? 0 : ch - fh, fw, fh);
+  return c;
+}
+
+/* ---------- المعاينة ---------- */
+let prevToken = 0, prevSrc = null, prevFile = null;
+async function updatePreview() {
+  const token = ++prevToken;
+  const card = $("prevCard");
+  if (!state.frame || !state.files.length) { card.hidden = true; return; }
+  if (prevFile !== state.files[0]) {
+    let bmp;
+    try { bmp = await decode(state.files[0]); } catch (e) { card.hidden = true; return; }
+    if (token !== prevToken) { if (bmp.close) bmp.close(); return; }
+    if (prevSrc && prevSrc.close) prevSrc.close();
+    prevSrc = bmp; prevFile = state.files[0];
+  }
+  compose(prevSrc, { ...settings, maxDim: 900, canvas: $("preview") });
+  card.hidden = false;
+}
+
+/* ---------- اختيار الملفات ---------- */
+function setImages(list) {
+  const files = Array.from(list).filter(f => f.type.startsWith("image/") || /\.(jpe?g|png|webp|gif|bmp)$/i.test(f.name));
+  if (!files.length) { toast("لم يتم العثور على صور صالحة"); return; }
+  state.files = files;
+  const total = files.reduce((s, f) => s + f.size, 0);
+  $("imgsInfo").textContent = `تم اختيار ${files.length} صورة (${fmtSize(total)})`;
+  setStatus("");
+  updatePreview();
+}
+function bindDrop(el, handler) {
+  ["dragenter", "dragover"].forEach(ev => el.addEventListener(ev, e => { e.preventDefault(); el.classList.add("over"); }));
+  ["dragleave", "drop"].forEach(ev => el.addEventListener(ev, e => { e.preventDefault(); el.classList.remove("over"); }));
+  el.addEventListener("drop", e => { if (e.dataTransfer && e.dataTransfer.files.length) handler(e.dataTransfer.files); });
+}
+
+/* ---------- المعالجة ---------- */
+function uniqueNames(files) {
+  const used = new Set();
+  return files.map(f => {
+    const base = f.name.replace(/\.[^.]+$/, "") || "image";
+    let name = base + ".jpg", n = 2;
+    while (used.has(name.toLowerCase())) name = `${base} (${n++}).jpg`;
+    used.add(name.toLowerCase());
+    return name;
+  });
+}
+async function processOne(file, outName, o) {
+  const src = await decode(file);
+  const c = compose(src, o);
+  if (src.close) src.close();
+  const blob = await toBlob(c, o.quality / 100);
+  if (!blob) throw new Error("encode");
+  const tw = 160, th = Math.max(1, Math.round(c.height * tw / c.width));
+  const t = document.createElement("canvas"); t.width = tw; t.height = th;
+  t.getContext("2d").drawImage(c, 0, 0, tw, th);
+  const thumbBlob = await toBlob(t, 0.7);
+  c.width = c.height = 0;
+  return { name: file.name, outName, blob, thumbUrl: URL.createObjectURL(thumbBlob), url: URL.createObjectURL(blob), downloaded: false };
+}
+function clearResults() {
+  state.results.forEach(r => { URL.revokeObjectURL(r.url); URL.revokeObjectURL(r.thumbUrl); });
+  state.results = [];
+  $("list").replaceChildren();
+  $("resCard").hidden = true;
+}
+function setBusy(b) {
+  state.busy = b;
+  $("processBtn").disabled = b;
+  $("cancelBtn").hidden = !b;
+  $("processBtn").hidden = b;
+}
+async function processAll() {
+  if (state.busy) return;
+  if (!state.files.length) { toast("اختر الصور أولاً"); return; }
+  if (!state.frame) { toast("اختر الإطار أولاً"); return; }
+  clearResults();
+  $("errList").hidden = true; $("errList").replaceChildren();
+  setBusy(true); cancelFlag = false;
+  const total = state.files.length, names = uniqueNames(state.files), o = { ...settings };
+  const out = new Array(total), failed = [];
+  let next = 0, done = 0; const t0 = performance.now();
+  $("progressBox").hidden = false; $("progressBar").style.width = "0%";
+  setStatus(`جاري المعالجة… 0 من ${total}`);
+
+  async function worker() {
+    while (!cancelFlag) {
+      const i = next++;
+      if (i >= total) return;
+      try { out[i] = await processOne(state.files[i], names[i], o); }
+      catch (e) { failed.push(state.files[i].name); }
+      done++;
+      $("progressBar").style.width = (done / total * 100) + "%";
+      const sec = ((performance.now() - t0) / 1000).toFixed(1);
+      setStatus(`تمت معالجة ${done} من ${total} · ${sec} ث`);
+    }
+  }
+  await Promise.all(Array.from({ length: Math.min(CONCURRENCY, total) }, worker));
+
+  state.results = out.filter(Boolean);
+  const sec = ((performance.now() - t0) / 1000).toFixed(1);
+  if (cancelFlag) setStatus(`تم الإيقاف. جاهز ${state.results.length} من ${total} صورة`, "err");
+  else setStatus(`✔ تمت معالجة ${state.results.length} صورة في ${sec} ثانية`, "ok");
+  if (failed.length) {
+    const ul = $("errList"); ul.hidden = false;
+    failed.forEach(n => { const li = document.createElement("li"); li.textContent = "تعذّرت معالجة: " + n; ul.appendChild(li); });
+  }
+  setBusy(false);
+  renderResults();
+}
+
+/* ---------- النتائج ---------- */
+function updateCounter() {
+  const d = state.results.filter(r => r.downloaded).length;
+  $("dlCount").textContent = `تم تحميل ${d} من ${state.results.length}`;
+}
+function markDone(i) {
+  const r = state.results[i]; if (!r) return;
+  r.downloaded = true;
+  const row = $("list").children[i];
+  if (row) { row.classList.add("done"); row.querySelector("input").checked = true; }
+  updateCounter();
+}
+function renderResults() {
+  const list = $("list"); list.replaceChildren();
+  if (!state.results.length) { $("resCard").hidden = true; return; }
+  state.results.forEach((r, i) => {
+    const row = document.createElement("div"); row.className = "item";
+    const n = document.createElement("span"); n.className = "n"; n.textContent = i + 1;
+    const a = document.createElement("a"); a.href = r.url; a.target = "_blank"; a.rel = "noopener";
+    const img = document.createElement("img"); img.src = r.thumbUrl; img.alt = r.outName; img.loading = "lazy";
+    a.appendChild(img);
+    const meta = document.createElement("div"); meta.className = "meta";
+    const b = document.createElement("b"); b.textContent = r.outName;
+    const s = document.createElement("small"); s.textContent = fmtSize(r.blob.size);
+    meta.append(b, s);
+    const dl = document.createElement("a"); dl.className = "btn small"; dl.textContent = "تحميل";
+    dl.href = r.url; dl.download = r.outName;
+    dl.addEventListener("click", () => markDone(i));
+    const cb = document.createElement("input"); cb.type = "checkbox"; cb.setAttribute("aria-label", "تم التحميل");
+    cb.addEventListener("change", () => { r.downloaded = cb.checked; row.classList.toggle("done", cb.checked); updateCounter(); });
+    row.append(n, a, meta, dl, cb);
+    list.appendChild(row);
+  });
+  updateCounter();
+  $("resCard").hidden = false;
+}
+function saveBlob(blob, name) {
+  const u = URL.createObjectURL(blob), a = document.createElement("a");
+  a.href = u; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(u), 30000);
+}
+
+/* ---------- ZIP (بدون ضغط لأن JPEG مضغوط أصلًا) ---------- */
+const CRC_T = (() => {
+  const t = new Uint32Array(256);
+  for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; }
+  return t;
+})();
+function crc32(u8) { let c = 0xFFFFFFFF; for (let i = 0; i < u8.length; i++) c = CRC_T[(c ^ u8[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
+
+async function buildZip(items, onProgress) {
+  const enc = new TextEncoder(), parts = [], central = [];
+  let offset = 0, cdSize = 0;
+  const d = new Date();
+  const dosTime = (d.getHours() << 11) | (d.getMinutes() << 5) | (d.getSeconds() >> 1);
+  const dosDate = ((d.getFullYear() - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate();
+  for (let i = 0; i < items.length; i++) {
+    const it = items[i], nameB = enc.encode(it.outName);
+    const buf = new Uint8Array(await it.blob.arrayBuffer());
+    const crc = crc32(buf), size = buf.length;
+    const lh = new DataView(new ArrayBuffer(30));
+    lh.setUint32(0, 0x04034b50, true); lh.setUint16(4, 20, true); lh.setUint16(6, 0x0800, true);
+    lh.setUint16(8, 0, true); lh.setUint16(10, dosTime, true); lh.setUint16(12, dosDate, true);
+    lh.setUint32(14, crc, true); lh.setUint32(18, size, true); lh.setUint32(22, size, true);
+    lh.setUint16(26, nameB.length, true); lh.setUint16(28, 0, true);
+    parts.push(lh.buffer, nameB, it.blob);
+    const ch = new DataView(new ArrayBuffer(46));
+    ch.setUint32(0, 0x02014b50, true); ch.setUint16(4, 20, true); ch.setUint16(6, 20, true); ch.setUint16(8, 0x0800, true);
+    ch.setUint16(10, 0, true); ch.setUint16(12, dosTime, true); ch.setUint16(14, dosDate, true);
+    ch.setUint32(16, crc, true); ch.setUint32(20, size, true); ch.setUint32(24, size, true);
+    ch.setUint16(28, nameB.length, true); ch.setUint32(42, offset, true);
+    central.push(ch.buffer, nameB);
+    offset += 30 + nameB.length + size;
+    cdSize += 46 + nameB.length;
+    if (offset > 0xFFFFFFF0) throw new Error("zip-too-large");
+    if (onProgress) onProgress(i + 1, items.length);
+  }
+  const end = new DataView(new ArrayBuffer(22));
+  end.setUint32(0, 0x06054b50, true); end.setUint16(8, items.length, true); end.setUint16(10, items.length, true);
+  end.setUint32(12, cdSize, true); end.setUint32(16, offset, true);
+  return new Blob([...parts, ...central, end.buffer], { type: "application/zip" });
+}
+async function downloadZip() {
+  if (!state.results.length) return;
+  const btn = $("zipBtn"); btn.disabled = true;
+  try {
+    const zip = await buildZip(state.results, (i, n) => { btn.textContent = `تجهيز الملف… ${i}/${n}`; });
+    const p = n => String(n).padStart(2, "0"), d = new Date();
+    saveBlob(zip, `images-${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}.zip`);
+    state.results.forEach((_, i) => markDone(i));
+    toast("تم تجهيز ملف ZIP");
+  } catch (e) {
+    toast(e.message === "zip-too-large" ? "الحجم كبير جدًا لملف ZIP واحد، استخدم التحميل المتتابع" : "تعذّر إنشاء ملف ZIP");
+  }
+  btn.disabled = false; btn.textContent = "تحميل الكل (ZIP)";
+}
+function downloadSequential() {
+  if (!state.results.length) return;
+  const btn = $("seqBtn"); btn.disabled = true;
+  let i = 0;
+  (function next() {
+    if (i >= state.results.length) { btn.disabled = false; btn.textContent = "تحميل متتابع"; return; }
+    const r = state.results[i];
+    saveBlob(r.blob, r.outName); markDone(i);
+    i++; btn.textContent = `جاري التحميل… ${i}/${state.results.length}`;
+    setTimeout(next, SEQ_DELAY);
+  })();
+  if (state.results.length > 1) toast("إن ظهرت رسالة من المتصفح تطلب السماح بتنزيلات متعددة، اضغط سماح", 6000);
+}
+async function shareAll() {
+  const files = state.results.map(r => new File([r.blob], r.outName, { type: "image/jpeg" }));
+  try {
+    if (navigator.canShare && navigator.canShare({ files })) {
+      await navigator.share({ files });
+      state.results.forEach((_, i) => markDone(i));
+    } else toast("المشاركة غير مدعومة لهذا العدد من الصور، استخدم ZIP");
+  } catch (e) { if (e && e.name !== "AbortError") toast("تعذّرت المشاركة"); }
+}
+
+/* ---------- ربط الأحداث ---------- */
+function init() {
+  loadSettings(); applySettingsToUI(); bindSettings();
+
+  window.addEventListener("error", e => toast("خطأ: " + e.message, 8000));
+  window.addEventListener("unhandledrejection", e => toast("خطأ: " + ((e.reason && e.reason.message) || e.reason), 8000));
+
+  ["imagesInput", "imagesInput2"].forEach(id => $(id).addEventListener("change", e => { if (e.target.files.length) setImages(e.target.files); }));
+  ["logoInput", "logoInput2"].forEach(id => $(id).addEventListener("change", async e => {
+    const f = e.target.files[0];
+    if (!f) return;
+    try {
+      // نسخ البيانات إلى الذاكرة أولاً حتى لا يتأثر الملف بأي تغيير لاحق في حقل الاختيار
+      const blob = new Blob([await f.arrayBuffer()], { type: f.type || "image/png" });
+      await setFrame(blob, f.name, true);
+    } catch (err) { toast("تعذّرت قراءة ملف الإطار: " + (err && err.message ? err.message : "")); }
+  }));
+  bindDrop($("imgsDrop"), setImages);
+  bindDrop($("frameDrop"), async files => {
+    const f = files[0];
+    try { await setFrame(f, f.name, true); } catch (err) { toast("تعذّرت قراءة ملف الإطار"); }
+  });
+
+  $("removeFrameBtn").addEventListener("click", removeFrame);
+  $("processBtn").addEventListener("click", processAll);
+  $("cancelBtn").addEventListener("click", () => { cancelFlag = true; setStatus("جاري الإيقاف…"); });
+  $("seqBtn").addEventListener("click", downloadSequential);
+  $("shareBtn").addEventListener("click", shareAll);
+  $("resetMarksBtn").addEventListener("click", () => {
+    state.results.forEach(r => r.downloaded = false);
+    renderResults();
+  });
+  $("clearBtn").addEventListener("click", () => { clearResults(); setStatus(""); $("progressBox").hidden = true; });
+
+  try {
+    if (navigator.canShare && navigator.canShare({ files: [new File(["x"], "a.jpg", { type: "image/jpeg" })] })) $("shareBtn").hidden = false;
+  } catch (e) {}
+
+  window.addEventListener("beforeunload", e => { if (state.busy) { e.preventDefault(); e.returnValue = ""; } });
+  loadSavedFrame();
+  if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+    navigator.serviceWorker.register("sw.js").catch(() => {});
+  }
+}
+init();
+</script>
+</body>
+</html>
